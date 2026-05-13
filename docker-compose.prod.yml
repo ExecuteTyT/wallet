@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hisab}
+      POSTGRES_USER: ${POSTGRES_USER:-hisab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - hisab_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hisab}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    volumes:
+      - hisab_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    image: ghcr.io/${GHCR_OWNER:-executetyt}/hisab-api:${TAG:-latest}
+    restart: always
+    env_file: .env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8001:8000"
+
+  worker:
+    image: ghcr.io/${GHCR_OWNER:-executetyt}/hisab-api:${TAG:-latest}
+    restart: always
+    env_file: .env
+    command: ["arq", "hisab.workers.arq_app.WorkerSettings"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+
+  frontend:
+    image: ghcr.io/${GHCR_OWNER:-executetyt}/hisab-frontend:${TAG:-latest}
+    restart: always
+    ports:
+      - "127.0.0.1:8002:80"
+
+  bot:
+    image: ghcr.io/${GHCR_OWNER:-executetyt}/hisab-bot:${TAG:-latest}
+    restart: always
+    env_file: .env
+    depends_on:
+      - api
+
+volumes:
+  hisab_pg:
+  hisab_redis:

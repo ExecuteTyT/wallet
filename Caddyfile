@@ -1,0 +1,40 @@
+{
+    email ops@hisab.app
+    # On-demand TLS could be added once domains are confirmed.
+}
+
+api.hisab.app {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8001 {
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+    log {
+        output file /var/log/caddy/hisab-api.log
+        format json
+    }
+}
+
+app.hisab.app {
+    encode zstd gzip
+    root * /srv/hisab-frontend
+    try_files {path} /index.html
+    file_server
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Content-Security-Policy "default-src 'self' https://telegram.org; connect-src 'self' https://api.hisab.app https://telegram.org; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://telegram.org; frame-ancestors https://web.telegram.org https://t.me;"
+        -Server
+    }
+    log {
+        output file /var/log/caddy/hisab-app.log
+        format json
+    }
+}
