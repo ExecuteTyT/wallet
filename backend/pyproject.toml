@@ -55,6 +55,8 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["B008", "B017"]
+"src/hisab/deps.py" = ["B008"]
+"src/hisab/api/v1/*.py" = ["B008"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

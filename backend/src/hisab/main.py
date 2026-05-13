@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from hisab import __version__
-from hisab.api.v1 import health
+from hisab.api.v1 import accounts, auth, categories, health, projects
 from hisab.config import get_settings
 from hisab.errors import register_error_handlers
 
@@ -39,9 +39,16 @@ def create_app() -> FastAPI:
 
     register_error_handlers(app)
 
-    app.include_router(health.router, prefix="/v1")
-    # Root health for load balancers / Caddy.
+    # Root for load balancer / Caddy.
     app.include_router(health.router)
+
+    # Versioned v1.
+    v1 = "/v1"
+    app.include_router(health.router, prefix=v1)
+    app.include_router(auth.router, prefix=v1)
+    app.include_router(accounts.router, prefix=v1)
+    app.include_router(categories.router, prefix=v1)
+    app.include_router(projects.router, prefix=v1)
 
     return app
 
