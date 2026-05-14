@@ -10,7 +10,7 @@ export function Dashboard({ firstName }: { firstName: string }) {
 
   const { data: accounts } = useQuery({
     queryKey: queryKeys.accounts(),
-    queryFn: fetchAccounts,
+    queryFn: () => fetchAccounts(),
   });
   const { data: recent } = useQuery({
     queryKey: queryKeys.transactions({ limit: 5 }),
@@ -40,12 +40,27 @@ export function Dashboard({ firstName }: { firstName: string }) {
       </section>
 
       <section className="mx-4 mt-3 flex gap-2">
-        {(accounts ?? []).filter((a) => a.type === "asset" && !a.is_archived).map((a) => (
-          <div key={a.id} className="flex-1 rounded-xl bg-tg-secondaryBg p-3">
-            <p className="text-xs text-tg-hint">{a.name}</p>
-            <p className="mt-1 text-base font-medium tabular-nums">{formatMoney(a.current_balance)}</p>
-          </div>
-        ))}
+        {(accounts ?? [])
+          .filter((a) => a.type === "asset" && !a.is_archived)
+          .map((a) => (
+            <button
+              key={a.id}
+              onClick={() => navigate(`/accounts/${a.id}`)}
+              className="flex-1 rounded-xl bg-tg-secondaryBg p-3 text-left active:bg-tg-secondaryBg/80"
+            >
+              <p className="text-xs text-tg-hint">{a.name}</p>
+              <p className="mt-1 text-base font-medium tabular-nums">
+                {formatMoney(a.current_balance)}
+              </p>
+            </button>
+          ))}
+        <button
+          onClick={() => navigate("/accounts")}
+          className="rounded-xl bg-tg-secondaryBg px-3 py-3 text-sm text-tg-link"
+          aria-label="Все счета"
+        >
+          →
+        </button>
       </section>
 
       <section className="mt-4 px-4">

@@ -32,7 +32,7 @@ export function AddTransaction() {
 
   const { data: accounts = [] } = useQuery({
     queryKey: queryKeys.accounts(),
-    queryFn: fetchAccounts,
+    queryFn: () => fetchAccounts(),
   });
   const { data: incomeCats = [] } = useQuery({
     queryKey: queryKeys.categories("income"),

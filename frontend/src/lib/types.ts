@@ -53,6 +53,7 @@ export interface AuthMeResponse {
   user: User;
   is_new: boolean;
   accounts_count: number;
+  onboarded: boolean;
 }
 
 export interface Account {

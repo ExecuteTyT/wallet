@@ -26,13 +26,46 @@ export const queryKeys = {
 // Auth
 export const fetchMe = () => api<AuthMeResponse>("/v1/auth/me");
 
+export const updateMe = (body: { onboarded?: boolean }) =>
+  api<AuthMeResponse>("/v1/auth/me", { method: "PATCH", body });
+
 // Accounts
-export const fetchAccounts = () => api<Account[]>("/v1/accounts");
+export const fetchAccounts = (includeArchived = false) =>
+  api<Account[]>("/v1/accounts", { query: { include_archived: includeArchived } });
 export const fetchAccount = (id: UUID) => api<Account>(`/v1/accounts/${id}`);
+
+export interface UpdateAccountBody {
+  name?: string;
+  subtype?: string | null;
+  opening_balance?: string;
+  counterparty?: string | null;
+  sort_order?: number;
+  is_archived?: boolean;
+}
+
+export const updateAccount = (id: UUID, body: UpdateAccountBody) =>
+  api<Account>(`/v1/accounts/${id}`, { method: "PATCH", body });
+
+export const archiveAccount = (id: UUID) =>
+  api<void>(`/v1/accounts/${id}`, { method: "DELETE" });
+
+export interface CreateAccountBody {
+  name: string;
+  type: string;
+  subtype?: string | null;
+  opening_balance?: string;
+  counterparty?: string | null;
+}
+
+export const createAccount = (body: CreateAccountBody) =>
+  api<Account>("/v1/accounts", { method: "POST", body });
 
 // Categories
 export const fetchCategories = (kind?: CategoryKind) =>
   api<Category[]>("/v1/categories", { query: { kind } });
+
+export const archiveCategory = (id: UUID) =>
+  api<void>(`/v1/categories/${id}`, { method: "DELETE" });
 
 // Projects
 export const fetchProjects = () => api<Project[]>("/v1/projects");

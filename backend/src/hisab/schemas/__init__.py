@@ -4,7 +4,7 @@ from hisab.schemas.account import (
     AccountUpdate,
     BalanceRead,
 )
-from hisab.schemas.auth import AuthMeResponse
+from hisab.schemas.auth import AuthMeResponse, UserSettingsUpdate
 from hisab.schemas.category import CategoryCreate, CategoryRead, CategoryUpdate
 from hisab.schemas.project import ProjectCreate, ProjectRead, ProjectUpdate
 from hisab.schemas.transaction import (
@@ -34,4 +34,5 @@ __all__ = [
     "TransactionUpdate",
     "TransferCreate",
     "UserRead",
+    "UserSettingsUpdate",
 ]
