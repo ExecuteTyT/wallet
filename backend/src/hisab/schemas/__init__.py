@@ -22,6 +22,15 @@ from hisab.schemas.goal import (
     TopupBody,
     WithdrawBody,
 )
+from hisab.schemas.import_ import (
+    CommitRowIn,
+    ImportCommitBody,
+    ImportCommitResponse,
+    ImportPreviewResponse,
+    ImportPreviewRow,
+    ReconcileBody,
+    ReconcileResponse,
+)
 from hisab.schemas.integration import IntegrationRead, YooKassaIntegrationCreate
 from hisab.schemas.project import ProjectCreate, ProjectRead, ProjectUpdate
 from hisab.schemas.transaction import (
@@ -44,11 +53,16 @@ __all__ = [
     "CategoryCreate",
     "CategoryRead",
     "CategoryUpdate",
+    "CommitRowIn",
     "DashboardRead",
     "GoalCreate",
     "GoalProgressRead",
     "GoalRead",
     "GoalUpdate",
+    "ImportCommitBody",
+    "ImportCommitResponse",
+    "ImportPreviewResponse",
+    "ImportPreviewRow",
     "IncomeExpenseRead",
     "IntegrationRead",
     "PostingRead",
@@ -56,6 +70,8 @@ __all__ = [
     "ProjectCreate",
     "ProjectRead",
     "ProjectUpdate",
+    "ReconcileBody",
+    "ReconcileResponse",
     "TimelinePointRead",
     "TopupBody",
     "TransactionCreate",

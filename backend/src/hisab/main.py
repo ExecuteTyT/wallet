@@ -12,8 +12,10 @@ from hisab.api.v1 import (
     auth,
     categories,
     dashboard,
+    export,
     goals,
     health,
+    import_,
     integrations,
     projects,
     transactions,
@@ -21,6 +23,7 @@ from hisab.api.v1 import (
 )
 from hisab.config import get_settings
 from hisab.errors import register_error_handlers
+from hisab.observability import init_sentry
 
 
 def _configure_logging(level: str) -> None:
@@ -33,6 +36,7 @@ def _configure_logging(level: str) -> None:
 def create_app() -> FastAPI:
     settings = get_settings()
     _configure_logging(settings.log_level)
+    init_sentry()
 
     app = FastAPI(
         title="Hisab API",
@@ -66,6 +70,8 @@ def create_app() -> FastAPI:
     app.include_router(analytics.router, prefix=v1)
     app.include_router(goals.router, prefix=v1)
     app.include_router(integrations.router, prefix=v1)
+    app.include_router(import_.router, prefix=v1)
+    app.include_router(export.router, prefix=v1)
     # Webhooks live outside /v1 so external systems can call /webhooks/...
     app.include_router(webhooks.router)
 

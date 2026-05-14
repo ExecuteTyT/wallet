@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { fetchIntegrations, fetchMe, queryKeys } from "@/lib/queries";
+import { exportAllUrl, fetchIntegrations, fetchMe, queryKeys } from "@/lib/queries";
+import { getRawInitData } from "@/lib/telegram";
 
 export function Settings() {
   const navigate = useNavigate();
@@ -41,11 +42,24 @@ export function Settings() {
       </Section>
 
       <Section title="Данные">
-        <Row label="Экспорт" value="скоро →" disabled />
+        <button
+          onClick={() => navigate("/settings/import")}
+          className="flex w-full items-center justify-between px-4 py-3 text-sm"
+        >
+          <span>Импорт выписки</span>
+          <span className="text-xs text-tg-hint">CSV / PDF →</span>
+        </button>
+        <button
+          onClick={() => downloadExport()}
+          className="flex w-full items-center justify-between px-4 py-3 text-sm"
+        >
+          <span>Скачать всё (.zip)</span>
+          <span className="text-xs text-tg-hint">→</span>
+        </button>
       </Section>
 
       <Section title="О приложении">
-        <Row label="Версия" value="0.4.0" mono />
+        <Row label="Версия" value="0.5.0" mono />
       </Section>
     </div>
   );
@@ -60,6 +74,28 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       </div>
     </section>
   );
+}
+
+async function downloadExport() {
+  // The export endpoint is auth-gated; we need to send the initData header,
+  // so we fetch the blob ourselves and trigger a synthetic anchor click.
+  const raw = getRawInitData();
+  const res = await fetch(exportAllUrl(), {
+    headers: raw ? { Authorization: `tma ${raw}` } : {},
+  });
+  if (!res.ok) {
+    alert("Не удалось скачать экспорт");
+    return;
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `hisab-export-${new Date().toISOString().slice(0, 10)}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function Row({

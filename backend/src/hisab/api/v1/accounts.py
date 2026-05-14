@@ -8,7 +8,15 @@ from sqlalchemy import select
 from hisab.deps import AuthedSession
 from hisab.errors import ApiError
 from hisab.models import Account
-from hisab.schemas import AccountCreate, AccountRead, AccountUpdate, BalanceRead
+from hisab.schemas import (
+    AccountCreate,
+    AccountRead,
+    AccountUpdate,
+    BalanceRead,
+    ReconcileBody,
+    ReconcileResponse,
+)
+from hisab.services import reconcile as reconcile_svc
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
 
@@ -93,4 +101,26 @@ async def get_balance(account_id: uuid.UUID, ctx: AuthedSession):
         opening=acc.opening_balance,
         current=acc.current_balance,
         expected=acc.current_balance,
+    )
+
+
+@router.post("/{account_id}/reconcile", response_model=ReconcileResponse)
+async def reconcile(
+    account_id: uuid.UUID, payload: ReconcileBody, ctx: AuthedSession
+):
+    session, current = ctx
+    result = await reconcile_svc.reconcile_account(
+        session,
+        user_id=current.user.id,
+        account_id=account_id,
+        actual=payload.actual,
+        delta_category_id=payload.delta_category_id,
+        note=payload.note,
+    )
+    return ReconcileResponse(
+        expected=result.expected,
+        actual=result.actual,
+        delta=result.delta,
+        adjustment_tx_id=result.adjustment_tx_id,
+        reconciliation_id=result.reconciliation_id,
     )

@@ -22,6 +22,8 @@ import { GoalDetail } from "@/pages/Goals/Detail";
 import { NewGoal } from "@/pages/Goals/New";
 import { Settings } from "@/pages/Settings";
 import { YookassaIntegration } from "@/pages/Settings/Integrations";
+import { ImportStatement } from "@/pages/Settings/Import";
+import { ReconcileAccount } from "@/pages/Reconcile";
 import { ApiError } from "@/lib/api";
 import { fetchMe, queryKeys } from "@/lib/queries";
 import { isInsideTelegram } from "@/lib/telegram";
@@ -123,6 +125,10 @@ export function App() {
                 <Route path="/accounts/new" element={<NewAccount />} />
                 <Route path="/accounts/:id" element={<AccountDetail />} />
                 <Route
+                  path="/accounts/:id/reconcile"
+                  element={<ReconcileAccount />}
+                />
+                <Route
                   path="/analytics"
                   element={
                     <Suspense
@@ -144,6 +150,7 @@ export function App() {
                   path="/settings/integrations/yookassa"
                   element={<YookassaIntegration />}
                 />
+                <Route path="/settings/import" element={<ImportStatement />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>
