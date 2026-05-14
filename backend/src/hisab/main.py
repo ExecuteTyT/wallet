@@ -1,0 +1,57 @@
+from __future__ import annotations
+
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from hisab import __version__
+from hisab.api.v1 import accounts, auth, categories, health, projects, transactions
+from hisab.config import get_settings
+from hisab.errors import register_error_handlers
+
+
+def _configure_logging(level: str) -> None:
+    logging.basicConfig(
+        level=level.upper(),
+        format="%(asctime)s %(levelname)-8s %(name)s: %(message)s",
+    )
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    _configure_logging(settings.log_level)
+
+    app = FastAPI(
+        title="Hisab API",
+        version=__version__,
+        docs_url="/docs" if not settings.is_prod else None,
+        redoc_url=None,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    register_error_handlers(app)
+
+    # Root for load balancer / Caddy.
+    app.include_router(health.router)
+
+    # Versioned v1.
+    v1 = "/v1"
+    app.include_router(health.router, prefix=v1)
+    app.include_router(auth.router, prefix=v1)
+    app.include_router(accounts.router, prefix=v1)
+    app.include_router(categories.router, prefix=v1)
+    app.include_router(projects.router, prefix=v1)
+    app.include_router(transactions.router, prefix=v1)
+
+    return app
+
+
+app = create_app()

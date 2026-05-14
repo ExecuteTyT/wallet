@@ -1,0 +1,12 @@
+# Dev Caddyfile for local HTTPS termination via mkcert/ngrok.
+# Used only if you want to expose http://localhost:5173 + :8000 via TLS.
+
+:8443 {
+    tls /etc/caddy/certs/dev.pem /etc/caddy/certs/dev-key.pem
+    handle /v1/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle {
+        reverse_proxy 127.0.0.1:5173
+    }
+}
