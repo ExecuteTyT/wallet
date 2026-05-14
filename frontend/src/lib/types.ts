@@ -154,3 +154,37 @@ export interface BalancePoint {
   date: string;
   balance: Money;
 }
+
+export type GoalStatus = "active" | "completed" | "cancelled";
+
+export interface Goal {
+  id: UUID;
+  envelope_account_id: UUID;
+  name: string;
+  target_amount: Money;
+  target_date: string | null;
+  status: GoalStatus;
+  icon: string | null;
+  color: string | null;
+  current_balance: Money;
+  created_at: string;
+}
+
+export interface GoalProgress {
+  current: Money;
+  target: Money;
+  percent: string;
+  eta_months: number | null;
+  avg_monthly: Money;
+}
+
+export interface IntegrationRead {
+  id: UUID;
+  kind: string;
+  is_active: boolean;
+  target_account_id: UUID | null;
+  project_id: UUID | null;
+  last_sync_at: string | null;
+  created_at: string;
+  shop_id_masked: string | null;
+}

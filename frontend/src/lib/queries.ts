@@ -9,7 +9,10 @@ import type {
   CategoryBucket,
   CategoryKind,
   DashboardResponse,
+  Goal,
+  GoalProgress,
   IncomeExpense,
+  IntegrationRead,
   Page,
   Project,
   ProjectBucket,
@@ -30,6 +33,10 @@ export const queryKeys = {
   dashboard: () => ["dashboard"] as const,
   analytics: (kind: string, params: Record<string, unknown> = {}) =>
     ["analytics", kind, params] as const,
+  goals: () => ["goals"] as const,
+  goal: (id: UUID) => ["goals", id] as const,
+  goalProgress: (id: UUID) => ["goals", id, "progress"] as const,
+  integrations: () => ["integrations"] as const,
 };
 
 // Auth
@@ -167,3 +174,55 @@ export const fetchBalanceTimeline = (q: PeriodQuery & { account_id?: UUID } = {}
 
 export const fetchAnalyticsSummary = (q: PeriodQuery = {}) =>
   api<IncomeExpense>("/v1/analytics/summary", { query: q });
+
+// Goals
+export const fetchGoals = () => api<Goal[]>("/v1/goals");
+export const fetchGoal = (id: UUID) => api<Goal>(`/v1/goals/${id}`);
+export const fetchGoalProgress = (id: UUID) =>
+  api<GoalProgress>(`/v1/goals/${id}/progress`);
+
+export interface CreateGoalBody {
+  name: string;
+  target_amount: string;
+  target_date?: string | null;
+  icon?: string | null;
+  color?: string | null;
+}
+
+export const createGoal = (body: CreateGoalBody) =>
+  api<Goal>("/v1/goals", { method: "POST", body });
+
+export const updateGoal = (
+  id: UUID,
+  body: Partial<CreateGoalBody> & { status?: string },
+) => api<Goal>(`/v1/goals/${id}`, { method: "PATCH", body });
+
+export const deleteGoal = (id: UUID) =>
+  api<void>(`/v1/goals/${id}`, { method: "DELETE" });
+
+export const topupGoal = (
+  id: UUID,
+  body: { amount: string; from_account_id: UUID; description?: string | null },
+) => api<Goal>(`/v1/goals/${id}/topup`, { method: "POST", body });
+
+export const withdrawGoal = (
+  id: UUID,
+  body: { amount: string; to_account_id: UUID; description?: string | null },
+) => api<Goal>(`/v1/goals/${id}/withdraw`, { method: "POST", body });
+
+// Integrations
+export const fetchIntegrations = () =>
+  api<IntegrationRead[]>("/v1/integrations");
+
+export interface YookassaIntegrationBody {
+  shop_id: string;
+  secret_key: string;
+  target_account_id?: UUID | null;
+  project_id?: UUID | null;
+}
+
+export const upsertYookassaIntegration = (body: YookassaIntegrationBody) =>
+  api<IntegrationRead>("/v1/integrations/yookassa", { method: "POST", body });
+
+export const deactivateIntegration = (id: UUID) =>
+  api<void>(`/v1/integrations/${id}`, { method: "DELETE" });

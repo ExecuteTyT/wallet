@@ -10,7 +10,6 @@ import {
 } from "react-router-dom";
 import { BottomTabBar } from "@/components/BottomTabBar";
 import { Dashboard } from "@/pages/Dashboard";
-import { Stub } from "@/pages/Stub";
 import { Onboarding } from "@/pages/Onboarding";
 import { AccountsList } from "@/pages/Accounts/List";
 import { AccountDetail } from "@/pages/Accounts/Detail";
@@ -18,6 +17,11 @@ import { NewAccount } from "@/pages/Accounts/New";
 import { TransactionsFeed } from "@/pages/Transactions/Feed";
 import { TransactionDetail } from "@/pages/Transactions/Detail";
 import { AddTransaction } from "@/pages/AddTransaction";
+import { GoalsList } from "@/pages/Goals/List";
+import { GoalDetail } from "@/pages/Goals/Detail";
+import { NewGoal } from "@/pages/Goals/New";
+import { Settings } from "@/pages/Settings";
+import { YookassaIntegration } from "@/pages/Settings/Integrations";
 import { ApiError } from "@/lib/api";
 import { fetchMe, queryKeys } from "@/lib/queries";
 import { isInsideTelegram } from "@/lib/telegram";
@@ -83,8 +87,10 @@ function Layout() {
   const fullScreen =
     location.pathname.startsWith("/add") ||
     location.pathname.startsWith("/onboarding") ||
+    location.pathname.startsWith("/settings/") ||
     /^\/transactions\/[^/]+$/.test(location.pathname) ||
-    /^\/accounts\/[^/]+$/.test(location.pathname);
+    /^\/accounts\/[^/]+$/.test(location.pathname) ||
+    /^\/goals\/[^/]+$/.test(location.pathname);
   return (
     <>
       <main className="min-h-screen bg-tg-bg text-tg-text">
@@ -130,8 +136,14 @@ export function App() {
                     </Suspense>
                   }
                 />
-                <Route path="/goals" element={<Stub title="Цели" />} />
-                <Route path="/settings" element={<Stub title="Настройки" />} />
+                <Route path="/goals" element={<GoalsList />} />
+                <Route path="/goals/new" element={<NewGoal />} />
+                <Route path="/goals/:id" element={<GoalDetail />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route
+                  path="/settings/integrations/yookassa"
+                  element={<YookassaIntegration />}
+                />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>

@@ -19,6 +19,7 @@ from hisab.config import get_settings
 from hisab.db import reset_engine
 from hisab.deps import current_init_data
 from hisab.main import app
+from hisab.redis import reset_redis
 from hisab.security.init_data import InitData, TelegramUser
 
 
@@ -36,12 +37,14 @@ def _require_db() -> str:
 async def db_engine():
     dsn = _require_db()
     reset_engine()
+    reset_redis()
     from sqlalchemy.pool import NullPool
 
     engine = create_async_engine(dsn, future=True, poolclass=NullPool)
     yield engine
     await engine.dispose()
     reset_engine()
+    reset_redis()
 
 
 @pytest_asyncio.fixture
@@ -58,6 +61,15 @@ async def clean_db(db_engine) -> AsyncIterator[None]:
     """
     async with db_engine.begin() as conn:
         await conn.execute(text("TRUNCATE TABLE users CASCADE"))
+    # Also flush Redis idempotency keys so webhook tests start clean. Redis
+    # may be unavailable in tests that don't need it — suppress.
+    import contextlib
+
+    from hisab.redis import get_redis
+
+    redis = get_redis()
+    with contextlib.suppress(Exception):
+        await redis.flushdb()
     yield
 
 
