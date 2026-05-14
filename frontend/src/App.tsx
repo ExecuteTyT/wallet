@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BrowserRouter,
@@ -20,6 +21,11 @@ import { AddTransaction } from "@/pages/AddTransaction";
 import { ApiError } from "@/lib/api";
 import { fetchMe, queryKeys } from "@/lib/queries";
 import { isInsideTelegram } from "@/lib/telegram";
+
+// Lazy-load Analytics — Recharts is ~110KB gzipped, only paid on first visit.
+const Analytics = lazy(() =>
+  import("@/pages/Analytics").then((m) => ({ default: m.Analytics })),
+);
 
 function AuthGate({
   children,
@@ -110,7 +116,20 @@ export function App() {
                 <Route path="/accounts" element={<AccountsList />} />
                 <Route path="/accounts/new" element={<NewAccount />} />
                 <Route path="/accounts/:id" element={<AccountDetail />} />
-                <Route path="/analytics" element={<Stub title="Аналитика" />} />
+                <Route
+                  path="/analytics"
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="flex h-full items-center justify-center p-6 text-tg-hint">
+                          Загрузка графиков…
+                        </div>
+                      }
+                    >
+                      <Analytics />
+                    </Suspense>
+                  }
+                />
                 <Route path="/goals" element={<Stub title="Цели" />} />
                 <Route path="/settings" element={<Stub title="Настройки" />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

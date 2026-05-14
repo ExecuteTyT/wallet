@@ -4,10 +4,16 @@ import { api } from "./api";
 import type {
   Account,
   AuthMeResponse,
+  BalancePoint,
   Category,
+  CategoryBucket,
   CategoryKind,
+  DashboardResponse,
+  IncomeExpense,
   Page,
   Project,
+  ProjectBucket,
+  TimelinePoint,
   Transaction,
   UUID,
 } from "./types";
@@ -21,6 +27,9 @@ export const queryKeys = {
   projects: () => ["projects"] as const,
   transactions: (filters: Record<string, unknown> = {}) => ["transactions", filters] as const,
   transaction: (id: UUID) => ["transactions", id] as const,
+  dashboard: () => ["dashboard"] as const,
+  analytics: (kind: string, params: Record<string, unknown> = {}) =>
+    ["analytics", kind, params] as const,
 };
 
 // Auth
@@ -131,3 +140,30 @@ export const updateTransaction = (id: UUID, body: UpdateTxBody) =>
 
 export const deleteTransaction = (id: UUID) =>
   api<void>(`/v1/transactions/${id}`, { method: "DELETE" });
+
+// Dashboard / Analytics
+export const fetchDashboard = () => api<DashboardResponse>("/v1/dashboard");
+
+export interface PeriodQuery {
+  from?: string;
+  to?: string;
+  [k: string]: string | number | boolean | null | undefined;
+}
+
+export const fetchExpenseByCategory = (q: PeriodQuery = {}) =>
+  api<CategoryBucket[]>("/v1/analytics/expense-by-category", { query: q });
+
+export const fetchIncomeBySource = (q: PeriodQuery = {}) =>
+  api<CategoryBucket[]>("/v1/analytics/income-by-source", { query: q });
+
+export const fetchIncomeByProject = (q: PeriodQuery = {}) =>
+  api<ProjectBucket[]>("/v1/analytics/income-by-project", { query: q });
+
+export const fetchIncomeVsExpense = (n = 6) =>
+  api<TimelinePoint[]>("/v1/analytics/income-vs-expense", { query: { n } });
+
+export const fetchBalanceTimeline = (q: PeriodQuery & { account_id?: UUID } = {}) =>
+  api<BalancePoint[]>("/v1/analytics/balance-timeline", { query: q });
+
+export const fetchAnalyticsSummary = (q: PeriodQuery = {}) =>
+  api<IncomeExpense>("/v1/analytics/summary", { query: q });

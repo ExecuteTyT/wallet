@@ -115,3 +115,42 @@ export interface Page<T> {
   items: T[];
   next_cursor: string | null;
 }
+
+export interface IncomeExpense {
+  income: Money;
+  expense: Money;
+  save_rate: string; // 0..1 with 4 dp
+}
+
+export interface DashboardResponse {
+  free_money: Money;
+  month: IncomeExpense;
+  accounts: Account[];
+  recent_transactions: Transaction[];
+}
+
+export interface CategoryBucket {
+  category_id: UUID | null;
+  name: string;
+  color: string | null;
+  total: Money;
+}
+
+export interface ProjectBucket {
+  project_id: UUID | null;
+  code: string | null;
+  name: string;
+  color: string | null;
+  total: Money;
+}
+
+export interface TimelinePoint {
+  period: string;
+  income: Money;
+  expense: Money;
+}
+
+export interface BalancePoint {
+  date: string;
+  balance: Money;
+}
