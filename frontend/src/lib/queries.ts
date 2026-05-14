@@ -11,8 +11,11 @@ import type {
   DashboardResponse,
   Goal,
   GoalProgress,
+  ImportCommitResponse,
+  ImportPreviewResponse,
   IncomeExpense,
   IntegrationRead,
+  ReconcileResponse,
   Page,
   Project,
   ProjectBucket,
@@ -226,3 +229,49 @@ export const upsertYookassaIntegration = (body: YookassaIntegrationBody) =>
 
 export const deactivateIntegration = (id: UUID) =>
   api<void>(`/v1/integrations/${id}`, { method: "DELETE" });
+
+// Import
+export const previewImport = (file: File) => {
+  const fd = new FormData();
+  fd.append("file", file);
+  return api<ImportPreviewResponse>("/v1/transactions/import/preview", {
+    method: "POST",
+    formData: fd,
+  });
+};
+
+export interface CommitImportRow {
+  date: string;
+  amount: string;
+  description?: string | null;
+  counterparty?: string | null;
+  kind: "expense" | "income" | "skip";
+  category_id?: UUID | null;
+}
+
+export const commitImport = (body: {
+  filename: string;
+  account_id: UUID;
+  dedupe: boolean;
+  rows: CommitImportRow[];
+}) =>
+  api<ImportCommitResponse>("/v1/transactions/import/commit", {
+    method: "POST",
+    body,
+  });
+
+// Reconcile
+export const reconcileAccount = (
+  accountId: UUID,
+  body: { actual: string; delta_category_id?: UUID | null; note?: string | null },
+) =>
+  api<ReconcileResponse>(`/v1/accounts/${accountId}/reconcile`, {
+    method: "POST",
+    body,
+  });
+
+// Export: returns the URL so the UI can download via <a href>.
+export const exportAllUrl = (): string => {
+  const base = import.meta.env.VITE_API_BASE_URL ?? "";
+  return `${base}/v1/export/all`;
+};

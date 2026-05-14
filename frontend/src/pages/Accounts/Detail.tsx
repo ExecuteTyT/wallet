@@ -115,6 +115,14 @@ export function AccountDetail() {
       </header>
 
       <div className="mx-4 mt-4 flex gap-2">
+        {account.type === "asset" && !account.is_archived && (
+          <button
+            onClick={() => navigate(`/accounts/${account.id}/reconcile`)}
+            className="flex-1 rounded-xl bg-tg-button py-3 text-sm font-semibold text-tg-buttonText"
+          >
+            Сверить
+          </button>
+        )}
         <button
           onClick={startEdit}
           className="flex-1 rounded-xl bg-tg-secondaryBg py-3 text-sm font-medium"

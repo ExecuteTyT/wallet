@@ -188,3 +188,32 @@ export interface IntegrationRead {
   created_at: string;
   shop_id_masked: string | null;
 }
+
+export interface ImportPreviewRow {
+  index: number;
+  cells: Record<string, unknown>;
+  raw: unknown[];
+}
+
+export interface ImportPreviewResponse {
+  encoding: string;
+  delimiter: string;
+  headers: string[];
+  rows: ImportPreviewRow[];
+  suggested_mapping: Record<string, string>;
+  filename: string;
+}
+
+export interface ImportCommitResponse {
+  imported: number;
+  skipped: number;
+  errors: string[];
+}
+
+export interface ReconcileResponse {
+  expected: Money;
+  actual: Money;
+  delta: Money;
+  adjustment_tx_id: UUID | null;
+  reconciliation_id: UUID;
+}
