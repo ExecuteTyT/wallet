@@ -14,6 +14,15 @@ from hisab.schemas.analytics import (
 )
 from hisab.schemas.auth import AuthMeResponse, UserSettingsUpdate
 from hisab.schemas.category import CategoryCreate, CategoryRead, CategoryUpdate
+from hisab.schemas.goal import (
+    GoalCreate,
+    GoalProgressRead,
+    GoalRead,
+    GoalUpdate,
+    TopupBody,
+    WithdrawBody,
+)
+from hisab.schemas.integration import IntegrationRead, YooKassaIntegrationCreate
 from hisab.schemas.project import ProjectCreate, ProjectRead, ProjectUpdate
 from hisab.schemas.transaction import (
     PostingRead,
@@ -36,17 +45,25 @@ __all__ = [
     "CategoryRead",
     "CategoryUpdate",
     "DashboardRead",
+    "GoalCreate",
+    "GoalProgressRead",
+    "GoalRead",
+    "GoalUpdate",
     "IncomeExpenseRead",
+    "IntegrationRead",
     "PostingRead",
     "ProjectBucketRead",
     "ProjectCreate",
     "ProjectRead",
     "ProjectUpdate",
     "TimelinePointRead",
+    "TopupBody",
     "TransactionCreate",
     "TransactionRead",
     "TransactionUpdate",
     "TransferCreate",
     "UserRead",
     "UserSettingsUpdate",
+    "WithdrawBody",
+    "YooKassaIntegrationCreate",
 ]

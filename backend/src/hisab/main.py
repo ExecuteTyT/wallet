@@ -12,9 +12,12 @@ from hisab.api.v1 import (
     auth,
     categories,
     dashboard,
+    goals,
     health,
+    integrations,
     projects,
     transactions,
+    webhooks,
 )
 from hisab.config import get_settings
 from hisab.errors import register_error_handlers
@@ -61,6 +64,10 @@ def create_app() -> FastAPI:
     app.include_router(transactions.router, prefix=v1)
     app.include_router(dashboard.router, prefix=v1)
     app.include_router(analytics.router, prefix=v1)
+    app.include_router(goals.router, prefix=v1)
+    app.include_router(integrations.router, prefix=v1)
+    # Webhooks live outside /v1 so external systems can call /webhooks/...
+    app.include_router(webhooks.router)
 
     return app
 
