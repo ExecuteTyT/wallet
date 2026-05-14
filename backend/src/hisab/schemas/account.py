@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from hisab.schemas._base import ApiModel
+from hisab.schemas._base import ApiModel, Money
 
 AccountTypeStr = Literal["asset", "liability", "equity", "income", "expense", "envelope"]
 AccountSubtypeStr = Literal[
@@ -39,14 +39,14 @@ class AccountRead(ApiModel):
     type: AccountTypeStr
     subtype: AccountSubtypeStr | None = None
     currency: str
-    opening_balance: Decimal
-    current_balance: Decimal
+    opening_balance: Money
+    current_balance: Money
     counterparty: str | None = None
     is_archived: bool
     sort_order: int
 
 
 class BalanceRead(ApiModel):
-    opening: Decimal
-    current: Decimal
-    expected: Decimal
+    opening: Money
+    current: Money
+    expected: Money

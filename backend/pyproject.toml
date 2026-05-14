@@ -54,9 +54,10 @@ select = ["E", "F", "I", "B", "UP", "W", "C4", "SIM", "RUF"]
 ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["B008", "B017"]
+"tests/*" = ["B008", "B017", "RUF001", "RUF003"]
 "src/hisab/deps.py" = ["B008"]
 "src/hisab/api/v1/*.py" = ["B008"]
+"src/hisab/services/onboarding.py" = ["RUF001"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from hisab import __version__
-from hisab.api.v1 import accounts, auth, categories, health, projects
+from hisab.api.v1 import accounts, auth, categories, health, projects, transactions
 from hisab.config import get_settings
 from hisab.errors import register_error_handlers
 
@@ -49,6 +49,7 @@ def create_app() -> FastAPI:
     app.include_router(accounts.router, prefix=v1)
     app.include_router(categories.router, prefix=v1)
     app.include_router(projects.router, prefix=v1)
+    app.include_router(transactions.router, prefix=v1)
 
     return app
 

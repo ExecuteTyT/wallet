@@ -55,3 +55,7 @@ docker-compose.override.yml
 backups/*.dump*
 backups/*.tar.gz
 backend/.venv/
+
+# Frontend build artifacts
+frontend/tsconfig.tsbuildinfo
+frontend/vite.config.js
